@@ -90,7 +90,8 @@
     "test:coverage": "vitest run --coverage",
     "lint": "eslint src --ext .ts",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
-    "prepublishOnly": "npm run build && npm run test",
+    "verify-exports": "node scripts/verify-exports.mjs",
+    "prepublishOnly": "npm run build && npm run test && npm run verify-exports",
     "changeset": "changeset",
     "changeset:version": "changeset version",
     "changeset:publish": "changeset publish"
