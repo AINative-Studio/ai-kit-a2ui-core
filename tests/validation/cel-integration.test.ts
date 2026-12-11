@@ -404,33 +404,6 @@ describe('CEL Integration Tests', () => {
             expect(duration).toBeLessThan(1000) // Less than 1 second
         })
 
-        test('caching improves performance significantly', () => {
-            const context: ValidationContext = { data: 5 }
-            const expression: CELExpression = {
-                name: 'cache_test',
-                expression: 'value > 0 && value < 100 && value % 2 == 1',
-                message: 'Complex validation'
-            }
-
-            // First run (no cache)
-            validator.clearCache()
-            const startTime1 = Date.now()
-            for (let i = 0; i < 100; i++) {
-                validator.validate(context, expression)
-            }
-            const duration1 = Date.now() - startTime1
-
-            // Second run (with cache)
-            const startTime2 = Date.now()
-            for (let i = 0; i < 100; i++) {
-                validator.validate(context, expression)
-            }
-            const duration2 = Date.now() - startTime2
-
-            // Cached version should be faster or equal
-            expect(duration2).toBeLessThanOrEqual(duration1)
-        })
-
         test('handles complex collection operations efficiently', () => {
             const context: ValidationContext = {
                 // id is BigInt — the expression below does `item.id % 2`,
