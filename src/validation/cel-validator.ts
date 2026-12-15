@@ -60,7 +60,11 @@ export class CELValidator {
     private compiler: CELCompiler
 
     constructor(compiler?: CELCompiler) {
-        this.compiler = compiler || new CELCompiler()
+        // Compiles against celEnvironment (not the library's global
+        // environment) so a cached/compiled ParseResult resolves this
+        // validator's custom functions (e.g. `unique`) correctly - see
+        // core#129.
+        this.compiler = compiler || new CELCompiler(undefined, undefined, celEnvironment)
     }
 
     /**
@@ -76,8 +80,11 @@ export class CELValidator {
             // Prepare evaluation context
             const evalContext = this.buildEvaluationContext(context)
 
-            // Parse and evaluate expression
-            const expr = celEnvironment.parse(expression.expression)
+            // Parse and evaluate expression. Compiled via this.compiler so
+            // repeated validation of the same expression (e.g. the same
+            // form schema re-validated on every keystroke) hits the cache
+            // instead of reparsing from scratch every time - see core#129.
+            const expr = this.compiler.compile(expression.expression)
             const result = expr(evalContext)
 
             // Check if result is boolean

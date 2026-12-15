@@ -3,7 +3,7 @@
  * Handles compilation and caching of CEL expressions for performance
  */
 
-import { parse, type ParseResult } from '@marcbachmann/cel-js'
+import { parse, Environment, type ParseResult } from '@marcbachmann/cel-js'
 import type { CompiledCELExpression } from '../types/validation.js'
 
 /**
@@ -83,9 +83,22 @@ export class CELCompilerCache {
  */
 export class CELCompiler {
     private cache: CELCompilerCache
+    private environment: Pick<Environment, 'parse'>
 
-    constructor(cacheMaxSize?: number, cacheMaxAge?: number) {
+    /**
+     * @param cacheMaxSize - Max cached expressions. Default 1000.
+     * @param cacheMaxAge - Cache entry TTL in ms. Default 1 hour.
+     * @param environment - The CEL environment to parse against. Defaults
+     *   to the library's global environment (no custom functions/types
+     *   registered). Pass the same `Environment` instance a validator
+     *   evaluates expressions against so compiled results are valid for
+     *   that validator's custom functions (e.g. CELValidator's `unique`) -
+     *   a ParseResult compiled against a different environment than the
+     *   one it's evaluated in will fail to resolve those registrations.
+     */
+    constructor(cacheMaxSize?: number, cacheMaxAge?: number, environment?: Pick<Environment, 'parse'>) {
         this.cache = new CELCompilerCache(cacheMaxSize, cacheMaxAge)
+        this.environment = environment ?? { parse }
     }
 
     /**
@@ -101,7 +114,7 @@ export class CELCompiler {
 
         // Compile expression
         try {
-            const compiled = parse(expression)
+            const compiled = this.environment.parse(expression)
 
             // Store in cache
             this.cache.set(expression, compiled)
@@ -121,7 +134,7 @@ export class CELCompiler {
      */
     validate(expression: string): { valid: boolean; error?: string } {
         try {
-            parse(expression)
+            this.environment.parse(expression)
             return { valid: true }
         } catch (error) {
             return {
