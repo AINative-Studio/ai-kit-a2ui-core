@@ -560,7 +560,7 @@ describe('CELValidator', () => {
     })
 
     describe('Caching', () => {
-        test('caches compiled expressions', () => {
+        test('validate() populates the compiler cache and reuses it on repeated calls (core#129)', () => {
             const context: ValidationContext = { data: 5 }
             const expression: CELExpression = {
                 name: 'test',
@@ -568,16 +568,45 @@ describe('CELValidator', () => {
                 message: 'Must be positive'
             }
 
-            // First evaluation - cache is not used in current implementation
-            // CEL library handles its own internal caching
-            validator.validate(context, expression)
-            const stats1 = validator.getCacheStats()
-            expect(stats1.size).toBeGreaterThanOrEqual(0)
+            expect(validator.getCacheStats().size).toBe(0)
 
-            // Second evaluation
             validator.validate(context, expression)
-            const stats2 = validator.getCacheStats()
-            expect(stats2.size).toBeGreaterThanOrEqual(0)
+            expect(validator.getCacheStats().size).toBe(1)
+
+            // Repeated validation of the SAME expression must not grow the
+            // cache - that's the whole point of caching the compiled form.
+            for (let i = 0; i < 10; i++) {
+                validator.validate(context, expression)
+            }
+            expect(validator.getCacheStats().size).toBe(1)
+        })
+
+        test('caches distinct expressions separately', () => {
+            const context: ValidationContext = { data: 5 }
+
+            validator.validate(context, { name: 'a', expression: 'value > 0', message: 'a' })
+            validator.validate(context, { name: 'b', expression: 'value < 100', message: 'b' })
+
+            expect(validator.getCacheStats().size).toBe(2)
+        })
+
+        test('a cached expression still resolves custom functions registered on the validator environment (unique)', () => {
+            // Regression guard for the fix itself: an earlier attempt to
+            // route validate() through a plain CELCompiler (parsing
+            // against cel-js's global environment, with no custom
+            // functions registered) broke `unique()` - compiling must use
+            // the SAME environment CELValidator evaluates expressions
+            // against.
+            const context: ValidationContext = { data: { items: [{ id: 'a' }, { id: 'a' }] } }
+            const expression: CELExpression = {
+                name: 'unique_ids',
+                expression: 'unique(value.items.map(item, item.id)).size() == value.items.size()',
+                message: 'IDs must be unique'
+            }
+
+            const result = validator.validate(context, expression)
+            expect(result.valid).toBe(false)
+            expect(result.errors[0]?.message).toBe('IDs must be unique')
         })
 
         test('clearCache removes cached expressions', () => {
