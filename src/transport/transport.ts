@@ -113,6 +113,11 @@ export class A2UITransport {
     this.stopReconnect()
 
     if (this.ws) {
+      // Closing takes a moment. Its late events must not reach a newer connection.
+      this.ws.onopen = null
+      this.ws.onmessage = null
+      this.ws.onerror = null
+      this.ws.onclose = null
       this.ws.close()
       this.ws = null
     }
@@ -203,11 +208,12 @@ export class A2UITransport {
 
     if (wasConnected) {
       this.emit('disconnect', undefined)
+    }
 
-      // Auto-reconnect if enabled
-      if (this.options.autoReconnect) {
-        this.scheduleReconnect()
-      }
+    // A failed attempt counts too, so an outage longer than one delay is retried
+    const reconnecting = this.reconnectAttempts > 0
+    if (this.options.autoReconnect && (wasConnected || reconnecting)) {
+      this.scheduleReconnect()
     }
   }
 

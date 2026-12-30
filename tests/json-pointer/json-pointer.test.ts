@@ -215,3 +215,39 @@ describe('JSONPointer', () => {
     })
   })
 })
+
+describe('JSONPointer and inherited properties', () => {
+  const paths = [
+    '/__proto__/polluted',
+    '/constructor/prototype/polluted',
+    '/nested/__proto__/polluted',
+    '/nested/constructor/prototype/polluted',
+    '/__proto__',
+  ]
+
+  it.each(paths)('set %s never reaches a shared prototype', (path) => {
+    const data = { nested: {} }
+    try {
+      JSONPointer.set(data, path, { polluted: 'yes' })
+    } catch (error) {
+      expect(error).toBeInstanceOf(JSONPointerError)
+    }
+    const leaked = 'polluted' in {}
+    delete (Object.prototype as Record<string, unknown>).polluted
+    expect(leaked).toBe(false)
+    expect(Object.getPrototypeOf(data)).toBe(Object.prototype)
+    expect(Object.getPrototypeOf(data.nested)).toBe(Object.prototype)
+  })
+
+  it('remove never deletes an inherited property', () => {
+    expect(JSONPointer.remove({}, '/__proto__/toString')).toBe(false)
+    expect(JSONPointer.remove({}, '/constructor/prototype/toString')).toBe(false)
+    expect(typeof {}.toString).toBe('function')
+  })
+
+  it('resolve finds only own properties', () => {
+    expect(JSONPointer.resolve({}, '/constructor')).toBeUndefined()
+    expect(JSONPointer.resolve({}, '/toString/name')).toBeUndefined()
+    expect(JSONPointer.resolve({ constructor: 'Acme' }, '/constructor')).toBe('Acme')
+  })
+})
