@@ -1,6 +1,6 @@
 {
   "name": "@ainative/ai-kit-a2ui-core",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Framework-agnostic core library for A2UI (Agent-to-User Interface) protocol (v0.9) - Zero dependencies",
   "author": "AINative Studio <hello@ainative.studio>",
   "license": "MIT",

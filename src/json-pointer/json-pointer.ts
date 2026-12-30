@@ -13,6 +13,10 @@ export class JSONPointerError extends Error {
   }
 }
 
+/** Inherited properties are shared between objects, so paths only ever see own ones */
+const hasOwn = (object: object, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(object, key)
+
 /**
  * JSON Pointer utility class
  * Implements RFC 6901 for JSON data navigation
@@ -60,7 +64,7 @@ export class JSONPointer {
       }
       // Handle objects
       else {
-        current = (current as Record<string, unknown>)[token]
+        current = hasOwn(current, token) ? (current as Record<string, unknown>)[token] : undefined
       }
     }
 
@@ -89,6 +93,9 @@ export class JSONPointer {
     }
 
     const tokens = this.compile(pointer)
+    if (tokens.includes('__proto__')) {
+      throw new JSONPointerError('Cannot set "__proto__"')
+    }
     const lastToken = tokens.pop()
 
     if (lastToken === undefined) {
@@ -117,7 +124,7 @@ export class JSONPointer {
       // Handle objects
       else {
         const obj = current as Record<string, unknown>
-        if (!(token in obj)) {
+        if (!hasOwn(obj, token)) {
           // Create intermediate object
           obj[token] = {}
         }
@@ -203,7 +210,7 @@ export class JSONPointer {
       // Handle objects
       else {
         const obj = current as Record<string, unknown>
-        if (!(token in obj)) {
+        if (!hasOwn(obj, token)) {
           return false
         }
         current = obj[token]
@@ -231,7 +238,7 @@ export class JSONPointer {
     // Handle objects
     else {
       const obj = current as Record<string, unknown>
-      if (!(lastToken in obj)) {
+      if (!hasOwn(obj, lastToken)) {
         return false
       }
       delete obj[lastToken]
