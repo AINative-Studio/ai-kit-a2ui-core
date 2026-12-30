@@ -10,7 +10,7 @@ import type {
 } from './notification-components.js'
 
 /**
- * All standard A2UI component types (36 types including video, file upload, notification, email builder, and ZeroDB components)
+ * All standard A2UI component types (including video, file upload, notification, email builder, and ZeroDB components)
  */
 export type ComponentType =
   | 'card'
@@ -31,6 +31,10 @@ export type ComponentType =
   | 'audioPlayer'
   | 'icon'
   | 'divider'
+  | 'container'
+  | 'heading'
+  | 'table'
+  | 'chart'
   | 'videoRecorder'
   | 'videoCall'
   | 'aiVideo'
@@ -73,6 +77,31 @@ export interface A2UIComponent {
 export interface TypedA2UIComponent<T extends keyof ComponentProperties> extends A2UIComponent {
   type: T
   properties?: ComponentProperties[T]
+}
+
+/**
+ * A column of a `table` component
+ */
+export interface TableColumn {
+  /** Field to read from each row */
+  key: string
+  /** Column heading */
+  label: string
+  align?: 'left' | 'center' | 'right'
+  /** Lets the user sort by this column */
+  sortable?: boolean
+}
+
+/**
+ * A series of a `chart` component
+ */
+export interface ChartSeries {
+  /** Field to read from each data point */
+  key: string
+  /** Name shown in the legend */
+  label: string
+  /** Any CSS color */
+  color?: string
 }
 
 /**
@@ -302,6 +331,36 @@ export interface ComponentProperties {
     orientation?: 'horizontal' | 'vertical'
     thickness?: string | number
     color?: string
+  }
+  container: Record<string, never>
+  heading: {
+    value: string
+    level?: 1 | 2 | 3 | 4 | 5 | 6
+  }
+  table: {
+    columns: TableColumn[]
+    /** Rows, or a JSON Pointer to them in the data model */
+    rows: Array<Record<string, unknown>> | string
+    caption?: string
+    /** Field that identifies a row. Defaults to `id` */
+    rowKey?: string
+    /** Shown when there are no rows */
+    emptyText?: string
+    /** Action dispatched, with the row, when a row is chosen */
+    rowAction?: string
+  }
+  chart: {
+    kind: 'line' | 'bar'
+    /** Data points, or a JSON Pointer to them in the data model */
+    data: Array<Record<string, unknown>> | string
+    /** Field that labels each point along the x axis */
+    x: string
+    series: ChartSeries[]
+    title?: string
+    /** Draws a reference line at this value */
+    goal?: number
+    /** Shown when there is no data */
+    emptyText?: string
   }
   videoRecorder: {
     mode: 'screen' | 'camera' | 'pip'

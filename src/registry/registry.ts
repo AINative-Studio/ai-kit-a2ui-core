@@ -88,7 +88,8 @@ export class ComponentRegistry {
 
   /**
    * Get standard A2UI component registry
-   * Pre-loaded with 22 components (18 standard v0.9 + 4 video components v0.10)
+   * Pre-loaded with 26 components (18 standard v0.9, 4 video components v0.10,
+   * and container, heading, table and chart)
    */
   static standard(): ComponentRegistry {
     const registry = new ComponentRegistry()
@@ -204,6 +205,53 @@ export class ComponentRegistry {
       tags: ['divider', 'separator'],
       defaultProps: {
         orientation: 'horizontal',
+      },
+    })
+
+    registry.register('container', {
+      type: 'container',
+      displayName: 'Container',
+      description: 'Plain wrapper for children',
+      category: 'layout',
+      tags: ['container', 'layout'],
+    })
+
+    registry.register('heading', {
+      type: 'heading',
+      displayName: 'Heading',
+      description: 'Heading with a level from 1 to 6',
+      category: 'content',
+      tags: ['text', 'typography', 'heading'],
+      defaultProps: {
+        level: 1,
+      },
+    })
+
+    registry.register('table', {
+      type: 'table',
+      displayName: 'Table',
+      description: 'Rows and columns, with optional sorting and row actions',
+      category: 'content',
+      tags: ['table', 'data'],
+      defaultProps: {
+        columns: [],
+        rows: [],
+        rowKey: 'id',
+        emptyText: 'No data',
+      },
+    })
+
+    registry.register('chart', {
+      type: 'chart',
+      displayName: 'Chart',
+      description: 'Line or bar chart, with an optional goal line',
+      category: 'content',
+      tags: ['chart', 'data'],
+      defaultProps: {
+        kind: 'line',
+        data: [],
+        series: [],
+        emptyText: 'No data',
       },
     })
 

@@ -156,11 +156,11 @@ describe('ComponentRegistry', () => {
   })
 
   describe('standard', () => {
-    it('returns registry with 22 standard components', () => {
+    it('returns registry with 26 standard components', () => {
       const standardRegistry = ComponentRegistry.standard()
       const all = standardRegistry.getAll()
 
-      expect(all).toHaveLength(22)
+      expect(all).toHaveLength(26)
     })
 
     it('includes all A2UI v0.9 component types', () => {
@@ -191,6 +191,18 @@ describe('ComponentRegistry', () => {
       for (const expectedType of expectedTypes) {
         expect(types).toContain(expectedType)
       }
+    })
+
+    it.each([
+      ['container', 'layout'],
+      ['heading', 'content'],
+      ['table', 'content'],
+      ['chart', 'content'],
+    ])('registers %s in the %s category', (type, category) => {
+      const definition = ComponentRegistry.standard().get(type)
+
+      expect(definition?.type).toBe(type)
+      expect(definition?.category).toBe(category)
     })
 
     it('includes all A2UI v0.10 video component types', () => {
