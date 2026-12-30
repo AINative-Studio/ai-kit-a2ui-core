@@ -407,6 +407,10 @@ console.log(button.defaultProps) // { variant: 'primary', size: 'md', ... }
 | audioPlayer | media | media, audio |
 | icon | content | icon, visual |
 | divider | content | divider, separator |
+| container | layout | container, layout |
+| heading | content | text, typography, heading |
+| table | content | table, data |
+| chart | content | chart, data |
 
 ---
 
@@ -589,6 +593,7 @@ type ComponentType =
   | 'modal' | 'tabs' | 'list' | 'textField' | 'checkBox'
   | 'slider' | 'choicePicker' | 'dateTimeInput' | 'image'
   | 'video' | 'audioPlayer' | 'icon' | 'divider'
+  | 'container' | 'heading' | 'table' | 'chart'
 
 interface A2UIComponent {
   id: string

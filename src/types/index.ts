@@ -5,6 +5,8 @@
 // Component Types
 export type {
   ComponentType,
+  TableColumn,
+  ChartSeries,
   A2UIComponent,
   TypedA2UIComponent,
   ComponentProperties,
